@@ -185,8 +185,10 @@ function Ui:CreateDropDownMenuButton(name, parent, width, menusInstance, menuTyp
 		-- This would normally be handled by `Menus:OpenMenu()` but we need to set it up directly.
 		_G.UIDropDownMenu_Initialize(
 			this,
-			function(level)
-				menusInstance:LoadMenu(menuType, level)
+			function(arg1, arg2)
+				-- 1.12 calls the init function as initFunc(level); TBC+ as
+				-- initFunc(frame, level, menuList). Use whichever arg is numeric.
+				menusInstance:LoadMenu(menuType, (type(arg1) == "number" and arg1) or (type(arg2) == "number" and arg2) or 1)
 			end
 		)
 
@@ -194,7 +196,13 @@ function Ui:CreateDropDownMenuButton(name, parent, width, menusInstance, menuTyp
 		_G.UIDropDownMenu_SetSelectedID(this, nil, 1)
 
 		-- Keep the menu width the same as the button.
-		_G.UIDropDownMenu_SetWidth(width, this)
+		-- UIDropDownMenu_SetWidth swapped argument order in 2.0: 1.12 is
+		-- (width, frame); TBC+ is (frame, width).
+		if BsCompat.widgetHandlersTakeSelf then
+			_G.UIDropDownMenu_SetWidth(this, width)
+		else
+			_G.UIDropDownMenu_SetWidth(width, this)
+		end
 
 		-- UIDropDownMenu_Initialize messes with the height so let's reset it.
 		this:SetHeight(originalHeight)

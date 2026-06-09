@@ -79,7 +79,7 @@ local TOGGLE_DROPDOWN_MENU_SECOND_PASS = "BAGSHUI_TOGGLE_DROPDOWN_MENU_THIRD_PAS
 ---@param xOffset number? Parameter for the original `ToggleDropDownMenu()`.
 ---@param yOffset number? Parameter for the original `ToggleDropDownMenu()`.
 ---@param bagshuiAdditionalPassReason string? When another pass needs to be made to re-check the menu's position, this extra parameter is added.
-function Bagshui:ToggleDropDownMenu(wowApiFunctionName, level, value, dropDownFrame, anchorName, xOffset, yOffset, _, _, _, bagshuiAdditionalPassReason)
+function Bagshui:ToggleDropDownMenu(wowApiFunctionName, level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, bagshuiAdditionalPassReason)
 	-- Record whether we're in one of the additional passes.
 	local phase = 0
 	if bagshuiAdditionalPassReason == TOGGLE_DROPDOWN_MENU_FIRST_PASS then
@@ -95,7 +95,11 @@ function Bagshui:ToggleDropDownMenu(wowApiFunctionName, level, value, dropDownFr
 	-- Calling on an additional pass can also trigger errors because the meaning of `this` will have
 	-- changed, and ToggleDropDownMenu() won't be able to populate its tempFrame variable.
 	if phase == 0 then
-		self.hooks:OriginalHook(wowApiFunctionName, level, value, dropDownFrame, anchorName, xOffset, yOffset)
+		-- Pass menuList/button/autoHideDelay through too: on TBC+, ToggleDropDownMenu
+		-- uses `button` (the parent menu button) to anchor submenus and errors on a
+		-- nil button when opening one (e.g. hovering Settings). 1.12 only had the
+		-- first 6 parameters, so these are simply nil there.
+		self.hooks:OriginalHook(wowApiFunctionName, level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay)
 		-- At one point there were crashes happening when right-clicking inventory windows to open the menu.
 		-- It SEEMS like they were fixed by avoiding touching cursor-anchored menus during the level 1 checks.
 		-- If there are still crashing issues reported, this may need to be enabled in lieu of the

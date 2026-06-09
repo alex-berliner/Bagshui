@@ -39,6 +39,11 @@ local BsCompat = {
 	-- (proxy) as the first argument on these clients.
 	widgetHandlersTakeSelf = tocVersion >= 20000,
 
+	-- Cooldown spirals are their own "Cooldown" frame type (with a :SetCooldown
+	-- method) on TBC+; on 1.12 they were "Model" frames. CreateFrame() needs the
+	-- right type or :SetCooldown()/CooldownFrame_SetTimer() blow up.
+	cooldownFrameType = (tocVersion >= 20000) and "Cooldown" or "Model",
+
 	-- TBC+ made CastSpell()/CastSpellByName() protected: insecure addon code
 	-- can no longer cast directly, so spell-cast buttons (Disenchant, Pick Lock)
 	-- must be SecureActionButtonTemplate frames that cast via secure attributes.
@@ -88,24 +93,32 @@ if type(_G.ITEM_QUALITY_COLORS) == "table" and type(_G.GetItemQualityColor) == "
 end
 
 
--- Capture Bagshui-related Lua errors to SavedVariables (BagshuiData.__runtimeErrors)
--- so they can be read off disk after a /reload, the same way component-load errors
--- are. This wraps (does not replace) the existing error handler, so popups and other
--- error addons keep working. Filtered to messages mentioning Bagshui to avoid
--- collecting unrelated addon spam, deduped against the last entry, and capped.
+-- Debug error capture (OFF by default).
+-- When enabled, ALL Lua errors -- including ones that surface inside Blizzard
+-- FrameXML but are triggered by Bagshui -- are written to BagshuiData.__runtimeErrors
+-- (with the call stack of the first one in BagshuiData.__stack), and component-load
+-- failures to BagshuiData.__loadErrors, so they can all be read off disk after a
+-- /reload for offline diagnosis.
+-- To turn it on: enable the !BagshuiDebug addon (sets BAGSHUI_DEBUG_ON), or set
+-- BsCompat.captureErrors = true.
+BsCompat.captureErrors = _G.BAGSHUI_DEBUG_ON or false
+
+-- This wraps (does not replace) the existing error handler, so popups and other
+-- error addons keep working. Deduped against the last entry, and capped.
 local previousErrorHandler = _G.geterrorhandler()
 _G.seterrorhandler(function(errorMessage)
-	local message = tostring(errorMessage)
-	if
-		string.find(message, "Bagshui")
-		and type(_G.BagshuiData) == "table"
-	then
+	if BsCompat.captureErrors and type(_G.BagshuiData) == "table" then
+		local message = tostring(errorMessage)
 		_G.BagshuiData.__runtimeErrors = _G.BagshuiData.__runtimeErrors or {}
 		local errors = _G.BagshuiData.__runtimeErrors
 		local count = table.getn(errors)
 		-- Skip consecutive duplicates (OnUpdate handlers can spam the same error).
 		if count < 100 and errors[count] ~= message then
 			table.insert(errors, message)
+		end
+		-- Stack of the first captured error (helps trace errors raised inside FrameXML).
+		if not _G.BagshuiData.__stack and type(_G.debugstack) == "function" then
+			_G.BagshuiData.__stack = message .. "\n" .. _G.debugstack()
 		end
 	end
 	-- Always pass through to the original handler.

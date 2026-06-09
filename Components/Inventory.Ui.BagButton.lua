@@ -456,10 +456,16 @@ end
 -- For the WoW API functions BagSlotButton_OnClick() and BagSlotButton_OnDrag)(),
 -- we need to first call the original function, then make sure our window is up to date.
 ---@param wowApiFunctionName string Hooked WoW API function that triggered this call.
-function Inventory:BagSlotButton_OnHook(wowApiFunctionName)
+function Inventory:BagSlotButton_OnHook(wowApiFunctionName, button, mouseButton)
+	-- On TBC+ the hooked Blizzard handlers (BagSlotButton_OnClick/_OnDrag) receive
+	-- the button as their first parameter (`self`) and use it; 1.12 read it from the
+	-- global `this`. Capture it and pass it (plus the mouse button) back through to
+	-- the original, or it indexes a nil `self`.
+	button = button or _G.this
+
 	-- Don't interfere if this isn't a Bagshui button
-	if not string.find(_G.this:GetName(), self.bagSlotNameFormat) then
-		self.hooks:OriginalHook(wowApiFunctionName)
+	if not string.find(button:GetName(), self.bagSlotNameFormat) then
+		self.hooks:OriginalHook(wowApiFunctionName, button, mouseButton)
 		return
 	end
 
@@ -467,7 +473,7 @@ function Inventory:BagSlotButton_OnHook(wowApiFunctionName)
 	if not self.online then
 		return
 	end
-	self.hooks:OriginalHook(wowApiFunctionName)
+	self.hooks:OriginalHook(wowApiFunctionName, button, mouseButton)
 	self:Update()
 end
 

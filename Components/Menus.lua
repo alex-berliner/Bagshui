@@ -387,8 +387,12 @@ function Menus:ShowMenu(menuType, anchorFrame, xOffset, yOffset, anchorPoint, an
 	-- Load the menu.
 	_G.UIDropDownMenu_Initialize(
 		Bagshui.menuFrame,
-		function(level)
-			self:LoadMenu(menuType, level)
+		function(arg1, arg2)
+			-- 1.12 (and Bagshui's own refresh path) call the init function as
+			-- initFunc(level), but TBC+ UIDropDownMenu_Initialize calls it as
+			-- initFunc(frame, level, menuList). Use whichever argument is the
+			-- numeric menu level.
+			self:LoadMenu(menuType, (type(arg1) == "number" and arg1) or (type(arg2) == "number" and arg2) or 1)
 		end,
 		"MENU"
 	)
@@ -400,14 +404,28 @@ function Menus:ShowMenu(menuType, anchorFrame, xOffset, yOffset, anchorPoint, an
 		Bagshui.menuFrame.bagshuiData.anchorPoint = anchorPoint
 		Bagshui.menuFrame.bagshuiData.anchorToFrame = anchorFrame
 		Bagshui.menuFrame.bagshuiData.anchorToPoint = anchorToPoint
-		_G.UIDropDownMenu_SetAnchor(
-			xOffset,
-			yOffset,
-			Bagshui.menuFrame,
-			anchorPoint,
-			anchorFrame,
-			anchorToPoint
-		)
+		-- UIDropDownMenu_SetAnchor also swapped argument order in 2.0: 1.12 is
+		-- (xOffset, yOffset, frame, point, relativeTo, relativePoint); TBC+ moves
+		-- the frame to the front.
+		if BsCompat.widgetHandlersTakeSelf then
+			_G.UIDropDownMenu_SetAnchor(
+				Bagshui.menuFrame,
+				xOffset,
+				yOffset,
+				anchorPoint,
+				anchorFrame,
+				anchorToPoint
+			)
+		else
+			_G.UIDropDownMenu_SetAnchor(
+				xOffset,
+				yOffset,
+				Bagshui.menuFrame,
+				anchorPoint,
+				anchorFrame,
+				anchorToPoint
+			)
+		end
 
 		-- Force ToggleDropDownMenu() to use the points set by UIDropDownMenu_SetAnchor().
 		anchorFrame = nil
