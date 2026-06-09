@@ -1202,7 +1202,14 @@ local components = {}
 ---@param loadEvent string? Event to raise after `creationFunction` has run.
 function Bagshui:LoadComponent(creationFunction, loadEvent)
 	setfenv(creationFunction, self.environment)
-	creationFunction()
+	-- Guard so a single failing component reports loudly instead of silently
+	-- breaking the load chain (and any loadEvent that needs to fire after it).
+	local success, errorMessage = pcall(creationFunction)
+	if not success then
+		_G.DEFAULT_CHAT_FRAME:AddMessage(
+			"|cffdb4e97Bagshui|r |cffff5f00component failed to load:|r " .. tostring(errorMessage)
+		)
+	end
 	if loadEvent and self.RaiseEvent then
 		self:RaiseEvent(loadEvent)
 	end
@@ -1221,8 +1228,31 @@ end
 
 --- Execute the component creation functions queued by AddComponent.
 function Bagshui:LoadComponents()
-	for _, creationFunction in ipairs(components) do
-		self:LoadComponent(creationFunction)
+	-- Start each session with clean error logs so leftover entries from a
+	-- previous session don't masquerade as current failures.
+	if type(_G.BagshuiData) == "table" then
+		_G.BagshuiData.__loadErrors = nil
+		_G.BagshuiData.__runtimeErrors = nil
+	end
+	for index, creationFunction in ipairs(components) do
+		-- Guard each component so that one failing component doesn't silently
+		-- abort the entire load (which would leave the inventory UI, hooks, etc.
+		-- never initialized). Report failures loudly so they can be diagnosed.
+		setfenv(creationFunction, self.environment)
+		local success, errorMessage = pcall(creationFunction)
+		if not success then
+			-- Surface in the chat window and the Lua error popup, AND persist to
+			-- SavedVariables so the error survives to disk after a /reload for
+			-- offline diagnosis.
+			_G.DEFAULT_CHAT_FRAME:AddMessage(
+				"|cffdb4e97Bagshui|r |cffff5f00component #" .. index .. " failed to load:|r " .. tostring(errorMessage)
+			)
+			_G.geterrorhandler()("Bagshui component #" .. index .. " failed to load: " .. tostring(errorMessage))
+			if type(_G.BagshuiData) == "table" then
+				_G.BagshuiData.__loadErrors = _G.BagshuiData.__loadErrors or {}
+				table.insert(_G.BagshuiData.__loadErrors, "component #" .. index .. ": " .. tostring(errorMessage))
+			end
+		end
 	end
 end
 

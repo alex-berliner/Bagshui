@@ -52,7 +52,8 @@ function Util.Split(str, delimiter, delimiterIsPattern, includeEmpty)
 
 	str = string.gsub(str, delimiter, "\1")
 
-	for match in string.gfind(str, "([^\1]" .. (includeEmpty and "*" or "+") .. ")") do
+	-- string.gmatch (Lua 5.1) was string.gfind in 1.12's Lua; gfind errors on 3.3.5a.
+	for match in string.gmatch(str, "([^\1]" .. (includeEmpty and "*" or "+") .. ")") do
 		table.insert(split_ReturnTable, match)
 	end
 

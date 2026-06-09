@@ -10,6 +10,8 @@ Don't move things around unless you're sure it won't break anything.
 
 <!-- Core -->
 <Include file="Bagshui.lua" />
+<!-- Client (game version) compatibility shims - load early so everything downstream can use BsCompat. -->
+<Include file="Components\Bagshui.ClientCompat.lua" />
 <Include file="Components\Util.lua" />
 <Include file="Components\Bagshui.Output.lua" />
 <Include file="Components\Bagshui.Events.lua" />

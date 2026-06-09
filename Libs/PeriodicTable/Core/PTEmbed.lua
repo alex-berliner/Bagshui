@@ -199,7 +199,7 @@ function lib:FindWorldDrops()
 	local t, retval = {}, {}
 	for _,set in self.k["Instance Loot"].instancezones do t = self:MergeSetToTable(t, set) end
 	for _,set in self.k["Raid Loot"].raidzones do         t = self:MergeSetToTable(t, set) end
-	for item,val in t do if val > 1 then retval[item] = val end end
+	for item,val in pairs(t) do if val > 1 then retval[item] = val end end
 	return self:GetSetString(retval)
 end
 
@@ -207,7 +207,7 @@ end
 function lib:MergeSetToTable(table, set)
 	local t = self:GetSetTable(set)
 	if t then
-		for item,val in t do
+		for item,val in pairs(t) do
 			if table[item] then table[item] = table[item] + 1
 			else table[item] = 1 end
 		end
@@ -230,7 +230,7 @@ function lib:RemoveWorldDrops(set)
 	local t = self:GetSetTable(set)
 	if t then
 		local retval = ""
-		for item,val in t do
+		for item,val in pairs(t) do
 			if not self:ItemInSet(item, {"worlddrops", "bossdrops", "NOTworlddrops"}) then
 				local v = item..(val > 0 and (":"..val) or "")
 				if retval == "" then retval = v else retval = retval.." "..v end
@@ -278,7 +278,7 @@ function lib:ItemInSet(item, set)
 			local t = self:GetSetTable(set)
 			if t and t[item] then return t[item], set, set end
 		elseif type(rset) == "table" then
-			for _,s in rset do
+			for _,s in pairs(rset) do
 				local retval, _, atom = self:ItemInSet(item, s)
 				if retval then return retval, s, atom end
 			end
@@ -415,9 +415,9 @@ function lib:Benchmark()
 	collectgarbage()
 
 	local loadsize, tt, tmem = 0, GetTime(), gcinfo()
-	for i,vals in self.k do
+	for i,vals in pairs(self.k) do
 		local t, mem = GetTime(), gcinfo()
-		for j,v in vals do
+		for j,v in pairs(vals) do
 			if (type(v) == "string") then self:CacheSet(j) end
 		end
 

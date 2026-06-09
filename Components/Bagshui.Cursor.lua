@@ -206,7 +206,13 @@ function Bagshui:PickupItem(item, inventoryClass, itemSlotButton, callPickupCont
 		if callPickupContainerItem then
 			_G.PickupContainerItem(item.bagNum, item.slotNum)
 		else
-			_G.ContainerFrameItemButton_OnClick("LeftButton")
+			-- On TBC+ the handler reads the frame from its `self` parameter instead
+			-- of the global `this` (which the caller set to the item button proxy).
+			if BsCompat.widgetHandlersTakeSelf then
+				_G.ContainerFrameItemButton_OnClick(_G.this, "LeftButton")
+			else
+				_G.ContainerFrameItemButton_OnClick("LeftButton")
+			end
 		end
 	end
 

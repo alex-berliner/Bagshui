@@ -246,10 +246,14 @@ function Ui:CreateIconButton(buttonOpts)
 	assert(buttonOpts.texture, "texture property is missing")
 
 	-- Create button.
+	-- `inheritsTemplate` lets callers request a frame template (e.g.
+	-- SecureActionButtonTemplate for spell-cast buttons on TBC+ clients). It's
+	-- nil for ordinary buttons, which leaves behavior identical to before.
 	local button = _G.CreateFrame(
 		"Button",
 		self:CreateElementName((buttonOpts.namePrefix or "button") .. buttonOpts.name),
-		buttonOpts.parentFrame
+		buttonOpts.parentFrame,
+		buttonOpts.inheritsTemplate
 	)
 
 	-- Change frame level.

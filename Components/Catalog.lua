@@ -314,7 +314,7 @@ end
 ---@param itemTable table Array that will be filled with the unique list of all items belonging to this character.
 function Catalog:CalculatePerCharacterTotal(characterId, characterData, itemTable)
 	assert(type(characterData) == "table", "Catalog:CalculatePerCharacterTotal() - characterData must be a table")
-	assert(type(characterData.realm) == "string", "Catalog:CalculatePerCharacterTotal() - characterData.realm is required")
+	assert(type(characterData.info) == "table" and type(characterData.info.realm) == "string", "Catalog:CalculatePerCharacterTotal() - characterData.info.realm is required")
 
 	local storage = self.totals[characterData.info.realm]
 	local storageSuffix = (characterId == Bagshui.currentCharacterId and SUBTOTAL_TYPE.Current or SUBTOTAL_TYPE.Other)

@@ -48,11 +48,14 @@ function Bagshui:InitTooltips()
 	-- Set all text the same size as the title so that when we scale down the tooltip
 	-- the non-title text doesn't become unreadable.
 	local _, titleFontSize = _G[iconButtonTooltipName .. "TextLeft1"]:GetFont()
+	-- Only TextLeft1/TextLeft2 are pre-created on later clients (3.3.5a); the rest
+	-- are added dynamically as lines are needed. Skip any that don't exist instead
+	-- of assuming all 10 are present (which threw on WotLK).
 	for i = 2, 10 do
-		_G[iconButtonTooltipName .. "TextLeft" .. i]:SetFont(
-			_G[iconButtonTooltipName .. "TextLeft" .. i]:GetFont(),
-			titleFontSize
-		)
+		local fontString = _G[iconButtonTooltipName .. "TextLeft" .. i]
+		if fontString then
+			fontString:SetFont(fontString:GetFont(), titleFontSize)
+		end
 	end
 	self.tooltips.iconButton:SetScale(0.65)
 
@@ -632,7 +635,10 @@ local hookTooltipFunctions = {
 	end,
 
 	SetInboxItem = function(self, id, attachIndex)
-		local name, texture = _G.GetInboxItem(id)
+		-- TBC+ added multi-attachment mail, so GetInboxItem() takes an attachment
+		-- index. 1.12 only had one attachment and ignores the extra argument, so
+		-- passing it through is safe on every client.
+		local name, texture = _G.GetInboxItem(id, attachIndex)
 		self.bagshuiData.lastItemString  = BsCatalog:FindItemByNameAndTexture(name, texture, "itemString")
 		return self.bagshuiData.hooked.SetInboxItem(self, id, attachIndex)
 	end,

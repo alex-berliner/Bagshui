@@ -125,12 +125,15 @@ function Inventory:UpdateCache()
 			bagSlotLink = _G.GetInventoryItemLink("player", _G.ContainerIDToInventoryID(bagNum))
 			if bagSlotLink ~= nil then
 				_, _, bagItemCode = string.find(bagSlotLink, "(%d+):")
-				_, _, _, _, _, bagType, _, _, bagTexture = _G.GetItemInfo(bagItemCode)
+				_, _, _, _, _, bagType, _, _, bagTexture = BsCompat.GetItemInfo(bagItemCode)
 			end
 		end
 
 		-- Keep track of whether this bag got locked to help coordinate bag change updates after it's unlocked.
-		self.lastUpdateLockedContainers[bagNum] = _G.IsInventoryItemLocked(_G.ContainerIDToInventoryID(bagNum))
+		-- Only equippable bag-slot containers have a lock state; the primary container
+		-- (backpack/bank/keyring) has no inventory slot, so BsCompat returns nil for it.
+		local bagInventoryId = BsCompat.ContainerIDToInventoryID(bagNum)
+		self.lastUpdateLockedContainers[bagNum] = bagInventoryId and _G.IsInventoryItemLocked(bagInventoryId) or nil
 
 		-- No reason to store full texture paths since they're always in Interface\Icons.
 		bagTexture = bagTexture

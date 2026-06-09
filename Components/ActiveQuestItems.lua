@@ -104,7 +104,7 @@ function ActiveQuestItemManager:Update()
 	for questNum = 1, _G.GetNumQuestLogEntries(), 1 do
 
 		-- Only need a couple pieces of information from GetQuestLogTitle.
-		questName, _, _, isHeader, _, _ = _G.GetQuestLogTitle(questNum)
+		questName, _, _, isHeader, _, _ = BsCompat.GetQuestLogTitle(questNum)
 
 		if not isHeader then
 

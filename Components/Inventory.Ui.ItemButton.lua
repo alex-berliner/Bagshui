@@ -463,7 +463,7 @@ function Inventory:ItemButton_OnEnter(itemButton)
 				-- Special cases.
 				if _G.InRepairMode() and (repairCost and repairCost > 0) then
 					-- Repair mode.
-					_G.GameTooltip:AddLine(_G.TEXT(_G.REPAIR_COST), 1, 1, 1)
+					_G.GameTooltip:AddLine(_G.REPAIR_COST, 1, 1, 1)
 					_G.SetTooltipMoney(_G.GameTooltip, repairCost)
 
 				elseif self.ui:IsFrameVisible(_G.MerchantFrame) and _G.MerchantFrame.selectedTab ~= 2 then
@@ -1199,7 +1199,13 @@ function Inventory:ItemButton_OnClick(mouseButton, isDrag)
 					-- - Shift+right-click stack splitting at merchant.
 					-- - Otherwise calling UseContainerItem().
 					-- It also allows hooks to both ContainerFrameItemButton_OnClick() and UseContainerItem() to work.
-					_G.ContainerFrameItemButton_OnClick(mouseButton)
+					-- On TBC+ the handler reads the frame from its `self` parameter, so pass
+					-- the proxy (which `_G.this` was just set to above) as the first argument.
+					if BsCompat.widgetHandlersTakeSelf then
+						_G.ContainerFrameItemButton_OnClick(_G.this, mouseButton)
+					else
+						_G.ContainerFrameItemButton_OnClick(mouseButton)
+					end
 				end
 				-- Restore global this.
 				_G.this = oldGlobalThis

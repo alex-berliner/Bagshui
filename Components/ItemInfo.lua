@@ -141,7 +141,7 @@ function ItemInfo:Get(itemIdentifier, itemInfoTable, reinitialize, initialize, f
 			itemSubtype,
 			itemMaxStackCount,
 			itemEquipLocation,
-			itemTexture = _G.GetItemInfo(itemString or itemIdentifier)
+			itemTexture = BsCompat.GetItemInfo(itemString or itemIdentifier)
 
 		-- Post-server query item identifier processing.
 		if not itemString and itemStringFromGetItemInfo then

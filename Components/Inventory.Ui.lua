@@ -303,6 +303,28 @@ function Inventory:InitUi()
 	end
 
 
+	-- On TBC+ clients (WotLK 3.3.5a included), CastSpell() is a protected
+	-- function that insecure addon code can't call, so the spell-cast toolbar
+	-- buttons (Disenchant, Pick Lock) have to be SecureActionButtonTemplate
+	-- frames that cast via secure attributes. On 1.12 there's no secure template
+	-- and direct CastSpell() works, so we keep using inventory_SpellButton_OnClick.
+	local secureSpellButtonTemplate = BsCompat.secureActionButtonTemplate
+	local insecureSpellButtonOnClick = (not secureSpellButtonTemplate) and inventory_SpellButton_OnClick or nil
+
+	--- Point a secure spell-cast button at its spell. No-op on 1.12 (no secure
+	--- template was applied) and skipped in combat, where SetAttribute() on a
+	--- secure frame is forbidden.
+	---@param button table `CreateIconButton()` result created with the secure template.
+	---@param spellName string Localized spell name to cast.
+	local function inventory_ConfigureSecureSpellButton(button, spellName)
+		if not secureSpellButtonTemplate or _G.InCombatLockdown() then
+			return
+		end
+		button:SetAttribute("type", "spell")
+		button:SetAttribute("spell", spellName)
+	end
+
+
 	-- Top left icon.
 	buttons.toolbar.menu = ui:CreateIconButton({
 		name = "Menu",
@@ -892,12 +914,14 @@ function Inventory:InitUi()
 		anchorToPoint = "LEFT",
 		disable = false,
 		texture = "Disenchant",
-		onClick = inventory_SpellButton_OnClick,
+		inheritsTemplate = secureSpellButtonTemplate,
+		onClick = insecureSpellButtonOnClick,
 		onEnter = inventory_SpellButton_OnEnter,
 		onLeave = inventory_SpellButton_OnLeave,
 		onUpdate = inventory_SpellButton_OnUpdate,
 	})
 	buttons.toolbar.disenchant.bagshuiData.spellName = L.Spell_Disenchant
+	inventory_ConfigureSecureSpellButton(buttons.toolbar.disenchant, L.Spell_Disenchant)
 
 
 	-- Pick Lock button.
@@ -909,12 +933,14 @@ function Inventory:InitUi()
 		anchorToPoint = "LEFT",
 		disable = false,
 		texture = "PickLock",
-		onClick = inventory_SpellButton_OnClick,
+		inheritsTemplate = secureSpellButtonTemplate,
+		onClick = insecureSpellButtonOnClick,
 		onEnter = inventory_SpellButton_OnEnter,
 		onLeave = inventory_SpellButton_OnLeave,
 		onUpdate = inventory_SpellButton_OnUpdate,
 	})
 	buttons.toolbar.pickLock.bagshuiData.spellName = L.Spell_PickLock
+	inventory_ConfigureSecureSpellButton(buttons.toolbar.pickLock, L.Spell_PickLock)
 
 
 

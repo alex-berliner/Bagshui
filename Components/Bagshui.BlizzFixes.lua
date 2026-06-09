@@ -15,14 +15,18 @@ Bagshui:LoadComponent(function()
 --- [C]: in function `CreateFrame'
 --- ```
 ---@param wowApiFunctionName string Hooked WoW API function that triggered this call. 
-function Bagshui:MoneyFrame_UpdateMoney(wowApiFunctionName)
+function Bagshui:MoneyFrame_UpdateMoney(wowApiFunctionName, moneyFrame)
+	-- In 1.12 the money frame is delivered through the global `this`; on TBC+ it's
+	-- passed as the first argument (and the original MoneyFrame_UpdateMoney() needs
+	-- it passed back, or it asserts on a nil frame). Support both.
+	moneyFrame = moneyFrame or _G.this
 	-- There doesn't seem to be anything that initializes the `staticMoney` property
 	-- of money frames, but this is only a problem sometimes? It's confusing.
 	-- Regardless, this prevents the error from happening.
-	if _G.this.moneyType == "STATIC" and _G.this.staticMoney == nil then
-		_G.this.staticMoney = 0
+	if moneyFrame and moneyFrame.moneyType == "STATIC" and moneyFrame.staticMoney == nil then
+		moneyFrame.staticMoney = 0
 	end
-	self.hooks:OriginalHook(wowApiFunctionName)
+	self.hooks:OriginalHook(wowApiFunctionName, moneyFrame)
 end
 
 

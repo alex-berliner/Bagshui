@@ -23,7 +23,13 @@ Bagshui.config.Inventory = {
 		bagButtonTemplate = "BagshuiBagsContainerTemplate",
 		-- Bag button inventory IDs are all offset by the same amount, starting
 		-- with the Backpack.
-		bagButtonIdOffset = _G.ContainerIDToInventoryID(0),
+		-- Computed as ContainerIDToInventoryID(1) - 1 rather than
+		-- ContainerIDToInventoryID(0): the offset must satisfy
+		-- `containerId + offset == ContainerIDToInventoryID(containerId)` for the
+		-- equippable bag slots (1+), which this gives identically, while avoiding
+		-- ContainerIDToInventoryID(0) -- WotLK raises "invalid container ID" for the
+		-- backpack (0), which aborted the whole config table on that client.
+		bagButtonIdOffset = _G.ContainerIDToInventoryID(1) - 1,
 		-- PaperDollItemSlotButton code wants "Bag#Slot" when parsing the element's
 		-- name with `strsub(<name>, 10)`.
 		bagSlotNameFormat = "BgshiBagsBag%dSlot",
@@ -108,9 +114,11 @@ Bagshui.config.Inventory = {
 		-- Inventory class will handle that automatically.
 		initialItemSlotButtons = 144,
 
-		-- Append bags 5 through 10 to containerIds array when it is built at
-		-- the end of this file.
-		containerIdRange = { 5, 10 },
+		-- Append the purchasable bank bag slots to the containerIds array when it
+		-- is built at the end of this file. Bank bags occupy container IDs
+		-- NUM_BAG_SLOTS+1 through NUM_BAG_SLOTS+NUM_BANKBAGSLOTS. That's 5-10 on
+		-- 1.12 (6 bag slots) and 5-11 on WotLK 3.3.5a (7 bag slots).
+		containerIdRange = { _G.NUM_BAG_SLOTS + 1, _G.NUM_BAG_SLOTS + _G.NUM_BANKBAGSLOTS },
 		-- XML template for bag buttons.
 		bagButtonTemplate = "BankItemButtonBagTemplate",
 		-- Bank bag button IDs match their bag numbers.

@@ -185,7 +185,7 @@ function Ui:GetDialog(id)
 				local buttonWidth = math.min(self.dialogProperties.width / 2 - 10, 150)
 
 				-- Directly passing the default text parameter here to ensure button heights are set correctly.
-				self.uiFrame.bagshuiData.button1 = self.ui:CreateButton("Button1", self.uiFrame, _G.TEXT(_G.OKAY), function()
+				self.uiFrame.bagshuiData.button1 = self.ui:CreateButton("Button1", self.uiFrame, _G.OKAY, function()
 					if self.dialogProperties.OnAccept then
 						self.dialogProperties.OnAccept(dialog)
 					end
@@ -194,7 +194,7 @@ function Ui:GetDialog(id)
 				self.uiFrame.bagshuiData.button1:SetPoint("BOTTOMLEFT", self.uiFrame, "BOTTOMLEFT", BsSkin.windowPadding, BsSkin.windowPadding)
 				self.uiFrame.bagshuiData.button1:SetWidth(buttonWidth)
 
-				self.uiFrame.bagshuiData.button2 = self.ui:CreateButton("Button1", self.uiFrame, _G.TEXT(_G.CANCEL), function()
+				self.uiFrame.bagshuiData.button2 = self.ui:CreateButton("Button1", self.uiFrame, _G.CANCEL, function()
 					if self.dialogProperties.OnCancel then
 						self.dialogProperties.OnCancel(dialog)
 					end

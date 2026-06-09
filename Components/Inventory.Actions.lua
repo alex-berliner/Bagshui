@@ -426,7 +426,10 @@ function Inventory:MoveItem(source, target, onComplete)
 		_G.PickupContainerItem(target.bagNum, target.slotNum)
 	elseif type(target) == "number" then
 		-- This is an item being equipped to a slot.
-		_G.EquipCursorItem(_G.ContainerIDToInventoryID(target))
+		local targetInventoryId = BsCompat.ContainerIDToInventoryID(target)
+		if targetInventoryId then
+			_G.EquipCursorItem(targetInventoryId)
+		end
 		-- Might be BOE, so pass callback responsibilities over.
 		-- (Could check for BOE but there's really no reason to do so when
 		-- WaitForStaticPopupClose() will just invoke the callback immediately
@@ -838,7 +841,7 @@ end
 function Inventory:UIErrorsFrame_OnEvent(wowApiFunctionName, event, message)
 	if
 		event == "UI_ERROR_MESSAGE"
-		and message == _G.TEXT(_G.ERR_DESTROY_NONEMPTY_BAG)
+		and message == _G.ERR_DESTROY_NONEMPTY_BAG
 	then
 		local newBag, bagSlot
 
@@ -852,8 +855,11 @@ function Inventory:UIErrorsFrame_OnEvent(wowApiFunctionName, event, message)
 		end
 
 		-- Find the slot into which it should be put.
+		-- self.containerIds includes the primary container (backpack/bank/keyring),
+		-- which has no equippable inventory slot, so skip it (BsCompat returns nil).
 		for _, containerId in ipairs(self.containerIds) do
-			if _G.IsInventoryItemLocked(_G.ContainerIDToInventoryID(containerId)) then
+			local containerInventoryId = BsCompat.ContainerIDToInventoryID(containerId)
+			if containerInventoryId and _G.IsInventoryItemLocked(containerInventoryId) then
 				bagSlot = containerId
 			end
 		end
